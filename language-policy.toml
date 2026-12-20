@@ -1,0 +1,3 @@
+[[exempt]]
+path = "src/motion_policy/denylist.txt"
+reason = "the denylist is a list of Turkish words by definition"

@@ -1,0 +1,19 @@
+[project]
+name = "motion-policy"
+version = "0.1.0"
+description = "Pre-commit hook for the motion projects: no Turkish letters and no transliterated Turkish words in code"
+authors = [
+    { name = "Lütfi Şahindoğan", email = "lutfi.sahindogan@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+no-turkish = "motion_policy.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9.2.0"]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

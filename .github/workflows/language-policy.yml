@@ -1,0 +1,9 @@
+name: Language policy
+on: [push, pull_request]
+jobs:
+  no-turkish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uvx pre-commit run no-turkish --all-files

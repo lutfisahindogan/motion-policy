@@ -1,0 +1,6 @@
+- id: no-turkish
+  name: no Turkish in code
+  description: Fails on Turkish letters and transliterated Turkish words in any text file, except the paths in language-policy.toml.
+  entry: no-turkish
+  language: python
+  types: [text]

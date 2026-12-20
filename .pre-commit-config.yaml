@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: no-turkish
+        name: no Turkish in code
+        entry: uv run no-turkish
+        language: system
+        types: [text]
