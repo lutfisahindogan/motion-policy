@@ -3,6 +3,7 @@
 import fnmatch
 import re
 import tomllib
+import unicodedata
 from dataclasses import dataclass
 from importlib.resources import files
 from pathlib import Path
@@ -78,9 +79,11 @@ def check_file(path: Path, denylist: frozenset[str]) -> list[Finding]:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as error:
         raise PolicyError(f"{path}: not valid UTF-8 ({error.reason})") from error
+    # Composed form, so a letter written as base plus combining mark is still seen.
+    text, path_text = (unicodedata.normalize("NFC", value) for value in (text, path.as_posix()))
     for name in author_names(path, text):
         text = text.replace(name, "")
-    path_words = WORD_WITH_TURKISH_LETTER.findall(path.as_posix()) + denylisted_tokens(path.as_posix(), denylist)
+    path_words = WORD_WITH_TURKISH_LETTER.findall(path_text) + denylisted_tokens(path_text, denylist)
     findings = [Finding(path, PATH_LINE, word) for word in dict.fromkeys(path_words)]
     for number, line in enumerate(text.splitlines(), start=1):
         words = WORD_WITH_TURKISH_LETTER.findall(line) + denylisted_tokens(line, denylist)
