@@ -13,7 +13,7 @@ TURKISH_WORD = "ba" + TURKISH_LETTERS[1] + "la"
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    Path("language-policy.toml").write_text("")
+    Path("language-policy.toml").write_text("", encoding="utf-8")
     return tmp_path
 
 
@@ -61,7 +61,7 @@ def test_denylisted_folder_name_is_reported_on_line_zero(repo, capsys):
 
 
 def test_exempt_path_is_skipped(repo, capsys):
-    Path("language-policy.toml").write_text('[[exempt]]\npath = "data/*"\nreason = "language data"\n')
+    Path("language-policy.toml").write_text('[[exempt]]\npath = "data/*"\nreason = "language data"\n', encoding="utf-8")
     write("data/words.txt", f"{TURKISH_WORD}\n")
 
     assert run(capsys, "data/words.txt") == (0, "")
@@ -83,7 +83,7 @@ def test_missing_policy_file_fails_loudly(repo, capsys):
 
 
 def test_exempt_entry_without_a_reason_is_refused(repo):
-    Path("language-policy.toml").write_text('[[exempt]]\npath = "data/*"\n')
+    Path("language-policy.toml").write_text('[[exempt]]\npath = "data/*"\n', encoding="utf-8")
 
     with pytest.raises(PolicyError, match="path.*reason"):
         check_files([Path("a.py")], Path("language-policy.toml"))
