@@ -1,5 +1,4 @@
 [![CI](https://github.com/lutfisahindogan/motion-policy/actions/workflows/ci.yml/badge.svg)](https://github.com/lutfisahindogan/motion-policy/actions/workflows/ci.yml)
-[![Language policy](https://github.com/lutfisahindogan/motion-policy/actions/workflows/language-policy.yml/badge.svg)](https://github.com/lutfisahindogan/motion-policy/actions/workflows/language-policy.yml)
 
 # motion-policy
 
