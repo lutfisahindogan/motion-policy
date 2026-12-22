@@ -19,7 +19,7 @@ or malformed `language-policy.toml`, or no file to check, is exit 2 with one `er
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/lutfisahindogan/motion-policy
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: no-turkish
 ```
