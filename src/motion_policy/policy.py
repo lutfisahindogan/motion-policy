@@ -35,12 +35,18 @@ def load_denylist() -> frozenset[str]:
 def load_exempt_patterns(policy_path: Path) -> list[str]:
     if not policy_path.is_file():
         raise PolicyError(f"{policy_path} is missing; every repo lists its exempt paths there, even if the list is empty")
-    policy = tomllib.loads(policy_path.read_text(encoding="utf-8"))
+    try:
+        policy = tomllib.loads(policy_path.read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise PolicyError(f"{policy_path}: {error}") from error
     unknown_sections = policy.keys() - {"exempt"}
     if unknown_sections:
         raise PolicyError(f"{policy_path}: unknown section {sorted(unknown_sections)[0]!r}; only [[exempt]] is allowed")
+    entries = policy.get("exempt", [])
+    if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+        raise PolicyError(f"{policy_path}: `exempt` must be a list of [[exempt]] tables")
     patterns = []
-    for entry in policy.get("exempt", []):
+    for entry in entries:
         if entry.keys() != {"path", "reason"} or not all(isinstance(value, str) and value for value in entry.values()):
             raise PolicyError(f"{policy_path}: every [[exempt]] needs a non-empty `path` and `reason` and nothing else")
         patterns.append(entry["path"])
