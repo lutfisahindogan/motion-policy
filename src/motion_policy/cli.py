@@ -15,6 +15,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("files", nargs="*", type=Path, help="files to check, relative to the repo root")
     arguments = parser.parse_args(argv)
+    if not arguments.files:
+        print("error: no file to check; pass the files, e.g. from `git ls-files`", file=sys.stderr)
+        return 2
     try:
         findings = check_files(arguments.files, Path(POLICY_FILE))
     except PolicyError as error:

@@ -11,7 +11,7 @@ fails on Turkish in code. It checks every text file and every file and folder na
   contains a listed one is not reported.
 
 Each finding is one line, `file:line: token` (line `0` for a file or folder name), and the exit code is 1. A missing
-or malformed `language-policy.toml` is exit 2 with one `error:` line.
+or malformed `language-policy.toml`, or no file to check, is exit 2 with one `error:` line.
 
 ## Use
 
