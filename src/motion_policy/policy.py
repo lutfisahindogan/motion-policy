@@ -28,9 +28,17 @@ class Finding:
         return f"{self.path.as_posix()}:{self.line}: {self.token}"
 
 
+def _load_words(name: str) -> frozenset[str]:
+    return frozenset(files("motion_policy").joinpath(name).read_text(encoding="utf-8").split())
+
+
 def load_denylist() -> frozenset[str]:
-    text = files("motion_policy").joinpath("denylist.txt").read_text(encoding="utf-8")
-    return frozenset(text.split())
+    return _load_words("denylist.txt")
+
+
+def load_names() -> frozenset[str]:
+    """Product and person names, which are not Turkish text."""
+    return _load_words("names.txt")
 
 
 def load_exempt_patterns(policy_path: Path) -> list[str]:
@@ -63,6 +71,14 @@ def denylisted_tokens(text: str, denylist: frozenset[str]) -> list[str]:
     return [part for part in parts if part in denylist]
 
 
+def turkish_tokens(text: str, denylist: frozenset[str], names: frozenset[str]) -> list[str]:
+    """Every Turkish word of `text`, repeats included."""
+    # Composed form, so a letter written as base plus combining mark is still seen.
+    text = unicodedata.normalize("NFC", text)
+    words = WORD_WITH_TURKISH_LETTER.findall(text) + denylisted_tokens(text, denylist)
+    return [word for word in words if word not in names]
+
+
 def author_names(path: Path, text: str) -> list[str]:
     """Person names in package metadata are exempt: the authors and maintainers of a pyproject.toml."""
     if path.name != "pyproject.toml":
@@ -74,28 +90,26 @@ def author_names(path: Path, text: str) -> list[str]:
     return [person["name"] for person in project.get("authors", []) + project.get("maintainers", []) if "name" in person]
 
 
-def check_file(path: Path, denylist: frozenset[str]) -> list[Finding]:
+def check_file(path: Path, denylist: frozenset[str], names: frozenset[str]) -> list[Finding]:
     try:
         text = path.read_text(encoding="utf-8")
     except UnicodeDecodeError as error:
         raise PolicyError(f"{path}: not valid UTF-8 ({error.reason})") from error
-    # Composed form, so a letter written as base plus combining mark is still seen.
-    text, path_text = (unicodedata.normalize("NFC", value) for value in (text, path.as_posix()))
+    text = unicodedata.normalize("NFC", text)
     for name in author_names(path, text):
         text = text.replace(name, "")
-    path_words = WORD_WITH_TURKISH_LETTER.findall(path_text) + denylisted_tokens(path_text, denylist)
-    findings = [Finding(path, PATH_LINE, word) for word in dict.fromkeys(path_words)]
+    findings = [Finding(path, PATH_LINE, word) for word in dict.fromkeys(turkish_tokens(path.as_posix(), denylist, names))]
     for number, line in enumerate(text.splitlines(), start=1):
-        words = WORD_WITH_TURKISH_LETTER.findall(line) + denylisted_tokens(line, denylist)
-        findings += [Finding(path, number, word) for word in dict.fromkeys(words)]
+        findings += [Finding(path, number, word) for word in dict.fromkeys(turkish_tokens(line, denylist, names))]
     return findings
 
 
 def check_files(paths: list[Path], policy_path: Path) -> list[Finding]:
     denylist = load_denylist()
+    names = load_names()
     patterns = load_exempt_patterns(policy_path)
     findings = []
     for path in paths:
         if not is_exempt(path, patterns):
-            findings += check_file(path, denylist)
+            findings += check_file(path, denylist, names)
     return findings

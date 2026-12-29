@@ -1,3 +1,7 @@
 [[exempt]]
 path = "src/motion_policy/denylist.txt"
 reason = "the denylist is a list of Turkish words by definition"
+
+[[exempt]]
+path = "src/motion_policy/names.txt"
+reason = "product and person names, spelled as they are"

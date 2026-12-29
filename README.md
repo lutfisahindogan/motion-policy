@@ -10,6 +10,9 @@ fails on Turkish in code. It checks every text file and every file and folder na
   `_`, `-`, digits and camelCase, so `get_<word>_id` and `<Word>List` both report `<word>`; a longer word that merely
   contains a listed one is not reported.
 
+The product and person names in `src/motion_policy/names.txt` are never reported. The machine-wide commit check of
+orchestrator-gates imports this package from this checkout, so a change here applies to every commit on the machine.
+
 Each finding is one line, `file:line: token` (line `0` for a file or folder name), and the exit code is 1. A missing
 or malformed `language-policy.toml`, or no file to check, is exit 2 with one `error:` line.
 
