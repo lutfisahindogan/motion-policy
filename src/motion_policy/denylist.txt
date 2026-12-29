@@ -46,7 +46,6 @@ alinamaz
 alinan
 aliniyor
 alisveris
-alma
 almadi
 almak
 altin
@@ -371,7 +370,6 @@ duraklamada
 duraklat
 durdu
 durdur
-durum
 durumu
 durur
 duruyor
@@ -431,7 +429,6 @@ elde
 eldeki
 elektronik
 elle
-emin
 envanter
 erer
 erime
@@ -1038,7 +1035,6 @@ projeksiyonun
 projeler
 rakam
 rakamlar
-ramazan
 rapor
 raporlama
 raporlar
@@ -1293,7 +1289,6 @@ tutun
 tutup
 tutuyor
 ufku
-ufuk
 ugradi
 ulasilamadi
 uret
